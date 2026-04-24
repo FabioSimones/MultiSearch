@@ -1,4 +1,4 @@
-package dev.fabiosimones.service;
+package dev.fabiosimones.repository;
 
 import dev.fabiosimones.model.*;
 import org.springframework.stereotype.Component;

@@ -1,6 +1,6 @@
 package dev.fabiosimones;
 
-import dev.fabiosimones.service.JsonDataReader;
+import dev.fabiosimones.repository.JsonDataReader;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -13,10 +13,4 @@ public class TesteDeBuscaMultiSearchApplication {
 		SpringApplication.run(TesteDeBuscaMultiSearchApplication.class, args);
 	}
 
-	@Bean
-	CommandLineRunner test(JsonDataReader reader) {
-		return args -> {
-			System.out.println(reader.getSalesOrders().size());
-		};
-	}
 }
