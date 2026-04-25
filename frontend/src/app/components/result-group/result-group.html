@@ -7,10 +7,14 @@
   <div class="card-body p-0" *ngIf="group.items.length > 0; else emptyState">
     <div class="result-item" *ngFor="let item of group.items">
       <a href="#" class="result-id">#{{ item.id }}</a>
-      <div class="result-content">
-        <div>{{ item.title }}</div>
-        <small>{{ item.description }}</small>
-      </div>
+
+      <span class="result-title">
+        {{ item.title }}
+      </span>
+
+      <span class="result-quantity" *ngIf="item.description">
+        {{ item.description }}
+      </span>
     </div>
   </div>
 

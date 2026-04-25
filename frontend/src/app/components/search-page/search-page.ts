@@ -17,6 +17,9 @@ export class SearchPageComponent {
   response?: SearchResponse;
   loading = false;
   errorMessage = '';
+  showErrorToast = false;
+
+  private errorTimeout?: ReturnType<typeof setTimeout>;
 
   constructor(
     private multisearchService: MultisearchService,
@@ -26,7 +29,12 @@ export class SearchPageComponent {
   search(): void {
     this.loading = true;
     this.errorMessage = '';
+    this.showErrorToast = false;
     this.response = undefined;
+
+    if (this.errorTimeout) {
+      clearTimeout(this.errorTimeout);
+    }
 
     this.multisearchService.search(this.term).subscribe({
       next: (data) => {
@@ -34,11 +42,25 @@ export class SearchPageComponent {
         this.loading = false;
         this.cdr.detectChanges();
       },
-      error: () => {
-        this.errorMessage = 'Não foi possível realizar a busca.';
+      error: (err) => {
+        this.errorMessage = err.status === 0
+          ? 'Servidor indisponível. Verifique se a API está rodando.'
+          : 'Não foi possível realizar a busca.';
+
         this.loading = false;
+        this.showErrorToast = true;
         this.cdr.detectChanges();
+
+        this.errorTimeout = setTimeout(() => {
+          this.closeErrorToast();
+        }, 5000);
       }
     });
+  }
+
+  closeErrorToast(): void {
+    this.showErrorToast = false;
+    this.errorMessage = '';
+    this.cdr.detectChanges();
   }
 }

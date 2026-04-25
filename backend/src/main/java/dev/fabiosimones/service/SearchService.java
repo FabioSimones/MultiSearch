@@ -12,6 +12,7 @@ import java.util.List;
 
 @Service
 public class SearchService {
+
     private final JsonDataReader jsonDataReader;
 
     public SearchService(JsonDataReader jsonDataReader) {
@@ -23,43 +24,17 @@ public class SearchService {
 
         List<SearchGroupDto> groups = new ArrayList<>();
 
-        groups.add(searchMaterials(normalizedTerm));
         groups.add(searchSalesOrders(normalizedTerm));
         groups.add(searchPurchaseOrders(normalizedTerm));
+        groups.add(searchMaterials(normalizedTerm));
         groups.add(searchEquipments(normalizedTerm));
         groups.add(searchWorkforce(normalizedTerm));
 
-        List<SearchGroupDto> filteredGroups = groups.stream()
-                .filter(group -> group.count() > 0)
-                .toList();
-
-        int total = filteredGroups.stream()
+        int total = groups.stream()
                 .mapToInt(SearchGroupDto::count)
                 .sum();
 
-        return new SearchResponseDto(term, total, filteredGroups);
-    }
-
-    private SearchGroupDto searchMaterials(String term) {
-        List<SearchItemDto> items = jsonDataReader.getMaterials().stream()
-                .filter(material ->
-                        contains(material.getMaterialID(), term) ||
-                                contains(material.getMaterialName(), term)
-                )
-                .map(material -> new SearchItemDto(
-                        material.getMaterialID(),
-                        material.getMaterialName(),
-                        "Código do material: " + material.getMaterialID(),
-                        "MATERIAL"
-                ))
-                .toList();
-
-        return new SearchGroupDto(
-                "MATERIAL",
-                "Produtos / Materiais",
-                items.size(),
-                items
-        );
+        return new SearchResponseDto(term, total, groups);
     }
 
     private SearchGroupDto searchSalesOrders(String term) {
@@ -73,11 +48,8 @@ public class SearchService {
                 )
                 .map(order -> new SearchItemDto(
                         String.valueOf(order.getSalesOrderID()),
-                        "Pedido de Venda #" + order.getSalesOrderID(),
-                        order.getMaterialName()
-                                + " | Cliente: " + order.getCustomer()
-                                + " | Quantidade: " + order.getQuantity()
-                                + " | Valor total: " + order.getTotalValue(),
+                        order.getMaterialName(),
+                        "Qtd: " + order.getQuantity() + " pç",
                         "SALES_ORDER"
                 ))
                 .toList();
@@ -101,11 +73,8 @@ public class SearchService {
                 )
                 .map(order -> new SearchItemDto(
                         String.valueOf(order.getPurchaseOrderID()),
-                        "Pedido de Compra #" + order.getPurchaseOrderID(),
-                        order.getMaterialName()
-                                + " | Fornecedor: " + order.getSupplier()
-                                + " | Quantidade: " + order.getQuantity()
-                                + " | Custo total: " + order.getTotalCost(),
+                        order.getMaterialName(),
+                        "Qtd: " + order.getQuantity() + " pç" ,
                         "PURCHASE_ORDER"
                 ))
                 .toList();
@@ -113,6 +82,28 @@ public class SearchService {
         return new SearchGroupDto(
                 "PURCHASE_ORDER",
                 "Pedidos de Compra",
+                items.size(),
+                items
+        );
+    }
+
+    private SearchGroupDto searchMaterials(String term) {
+        List<SearchItemDto> items = jsonDataReader.getMaterials().stream()
+                .filter(material ->
+                        contains(material.getMaterialID(), term) ||
+                                TextUtils.normalize(material.getMaterialName()).startsWith(term)
+                )
+                .map(material -> new SearchItemDto(
+                        material.getMaterialID(),
+                        material.getMaterialName(),
+                        "",
+                        "MATERIAL"
+                ))
+                .toList();
+
+        return new SearchGroupDto(
+                "MATERIAL",
+                "Produtos",
                 items.size(),
                 items
         );
@@ -127,7 +118,7 @@ public class SearchService {
                 .map(equipment -> new SearchItemDto(
                         equipment.getEquipmentID(),
                         equipment.getEquipmentName(),
-                        "Código do equipamento: " + equipment.getEquipmentID(),
+                        "",
                         "EQUIPMENT"
                 ))
                 .toList();
@@ -150,14 +141,14 @@ public class SearchService {
                 .map(worker -> new SearchItemDto(
                         String.valueOf(worker.getWorkforceID()),
                         worker.getName(),
-                        "Turno: " + worker.getShift(),
+                        "",
                         "WORKFORCE"
                 ))
                 .toList();
 
         return new SearchGroupDto(
                 "WORKFORCE",
-                "Mão de Obra",
+                "Mão de obra",
                 items.size(),
                 items
         );

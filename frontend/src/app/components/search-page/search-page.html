@@ -1,4 +1,13 @@
 <main class="page-wrapper">
+
+  <div class="error-toast" *ngIf="showErrorToast">
+  <span>{{ errorMessage }}</span>
+
+  <button type="button" class="error-toast-close" (click)="closeErrorToast()">
+    ×
+  </button>
+</div>
+
   <section class="search-container">
     <img src="/logo_multisearch.png" alt="MultiSearch" class="logo" />
 
