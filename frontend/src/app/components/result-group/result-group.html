@@ -1,1 +1,22 @@
-<p>result-group works!</p>
+<div class="card result-card mt-3">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>{{ group.label }}</strong>
+    <small>{{ group.count }} item(ns) encontrado(s)</small>
+  </div>
+
+  <div class="card-body p-0" *ngIf="group.items.length > 0; else emptyState">
+    <div class="result-item" *ngFor="let item of group.items">
+      <a href="#" class="result-id">#{{ item.id }}</a>
+      <div class="result-content">
+        <div>{{ item.title }}</div>
+        <small>{{ item.description }}</small>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      nenhum item encontrado
+    </div>
+  </ng-template>
+</div>

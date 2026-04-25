@@ -1,0 +1,36 @@
+.result-card {
+  border-radius: 4px;
+}
+
+.card-header {
+  background-color: #fff;
+  color: #444;
+}
+
+.card-header small {
+  color: #999;
+}
+
+.result-item {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 16px;
+  padding: 14px 16px;
+  align-items: start;
+}
+
+.result-id {
+  color: #d82020;
+  text-decoration: underline;
+}
+
+.result-content small {
+  color: #666;
+}
+
+.empty-state {
+  padding: 16px;
+  text-align: center;
+  color: #999;
+  font-size: 14px;
+}
